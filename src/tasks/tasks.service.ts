@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Task } from './entities/task.entity';
@@ -7,7 +11,6 @@ import { UpdateTaskDto } from './dto/update-task.dto';
 
 @Injectable()
 export class TasksService {
-
   constructor(
     @InjectRepository(Task)
     private taskRepository: Repository<Task>,
@@ -29,6 +32,9 @@ export class TasksService {
   }
 
   async update(id: string, updateTaskDto: UpdateTaskDto) {
+    if (!Object.values(updateTaskDto).some((value) => value !== undefined)) {
+      throw new BadRequestException('Informe ao menos um campo para atualizar');
+    }
     await this.findOne(id);
     await this.taskRepository.update(id, updateTaskDto);
     return this.findOne(id);
